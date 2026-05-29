@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>StyleHub | Premium Clothing Store</title>
+    <!-- Google Fonts + Tailwind + Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe0e7 100%);
+            background-attachment: fixed;
+        }
+        
+        .product-card {
+            transition: transform 0.25s ease, box-shadow 0.25s;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            will-change: transform;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 30px -12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .product-card img {
+            width: 100%;
+            height: 14rem;
+            object-fit: cover;
+            background: #faf0f2;
+            transition: transform 0.3s;
+        }
+        
+        .product-card:hover img {
+            transform: scale(1.02);
+        }
+        /* responsive grid perfection */
+        
+        .responsive-grid {
+            display: grid;
+            gap: 1.25rem;
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        @media (min-width: 540px) {
+            .product-card img {
+                height: 15rem;
+            }
+        }
+        
+        @media (min-width: 768px) {
+            .responsive-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .product-card img {
+                height: 17rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .responsive-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .product-card img {
+                height: 18rem;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .responsive-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            .product-card img {
+                height: 19rem;
+            }
+        }
+        
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+        
+        .chat-bubble {
+            max-width: 85%;
+            word-break: break-word;
+        }
+        /* smooth scrollbar */
+        
+         ::-webkit-scrollbar {
+            width: 5px;
+        }
+        
+         ::-webkit-scrollbar-track {
+            background: #ffe4ec;
+            border-radius: 10px;
+        }
+        
+         ::-webkit-scrollbar-thumb {
+            background: #ec4899;
+            border-radius: 10px;
+        }
+        
+        .admin-table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        button,
+        .cursor-pointer {
+            touch-action: manipulation;
+        }
+        
+        input,
+        select,
+        textarea {
+            font-size: 16px;
+        }
+        /* prevents zoom on mobile */
+    </style>
+</head>
+
+<body class="antialiased">
+
+    <!-- NAVBAR (fully responsive) -->
+    <nav class="bg-white/85 backdrop-blur-lg shadow-md sticky top-0 z-50 border-b border-pink-200/80">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6">
+            <div class="flex justify-between items-center h-16 gap-2">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="window.showStore()">
+                    <i class="fas fa-tshirt text-2xl sm:text-3xl text-pink-700"></i>
+                    <span class="font-extrabold text-lg sm:text-2xl tracking-tight">KHSP<span class="text-pink-600">Clothing store</span></span>
+                </div>
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="window.showStore()" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full bg-gray-900 text-white shadow-md hover:bg-black transition">Store</button>
+                    <button onclick="window.promptAdminLogin()" class="px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-medium rounded-full border border-gray-300 bg-white/80 hover:bg-gray-100 transition">Admin</button>
+                    <div class="relative cursor-pointer p-1" id="cartIcon">
+                        <i class="fas fa-shopping-cart text-gray-800 text-xl sm:text-2xl"></i>
+                        <span id="cartCount" class="absolute -top-2 -right-2 bg-pink-600 text-white text-[11px] sm:text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold shadow-sm">0</span>
+                    </div>
+                    <button id="chatOpenBtn" class="bg-pink-600 hover:bg-pink-700 text-white px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm shadow-md flex items-center gap-1 transition"><i class="fas fa-comment-dots"></i> <span class="hidden sm:inline">Chat</span></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- STORE PAGE -->
+    <div id="storePage">
+        <div class="bg-gradient-to-r from-pink-200/70 to-rose-200/60 py-6 sm:py-8">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800">សម្លៀកបំពាក់ 100 ប្រភេទ</h1>
+                <p class="text-gray-700 mt-1 font-medium">Traditional · Modern | Men & Women Collection</p>
+                <div class="filter-container mt-5">
+                    <select id="genderFilter" class="border border-pink-300 rounded-full px-4 py-2 text-sm bg-white/90 shadow-sm"><option value="all">ភេទទាំងអស់</option><option value="men">បុរស</option><option value="women">ស្ត្រី</option></select>
+                    <select id="styleFilter" class="border border-pink-300 rounded-full px-4 py-2 text-sm bg-white/90 shadow-sm"><option value="all">រចនាបថទាំងអស់</option><option value="traditional">បុរាណ</option><option value="modern">សម័យ</option></select>
+                    <input type="text" id="searchInput" placeholder="ស្វែងរក..." class="border border-pink-300 rounded-full px-4 py-2 text-sm w-36 sm:w-52 bg-white/90 shadow-sm">
+                    <button id="resetFilters" class="bg-gray-200/80 hover:bg-gray-300 px-4 py-2 rounded-full text-sm shadow transition">កំណត់ឡើងវិញ</button>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-8 sm:py-10">
+            <div id="productsGrid" class="responsive-grid"></div>
+            <div class="flex justify-center gap-4 mt-10">
+                <button id="prevPage" class="bg-gray-200/80 hover:bg-gray-300 px-5 py-2 rounded-full text-sm font-medium shadow disabled:opacity-50 transition" disabled>ថយក្រោយ</button>
+                <span id="pageIndicator" class="text-sm font-semibold bg-white/80 px-4 py-2 rounded-full shadow">ទំព័រ 1</span>
+                <button id="nextPage" class="bg-gray-200/80 hover:bg-gray-300 px-5 py-2 rounded-full text-sm font-medium shadow transition">បន្ទាប់</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART DRAWER (Responsive + modern) -->
+    <div id="cartDrawer" class="fixed inset-0 bg-black/60 z-50 hidden justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl animate-slide">
+            <div class="p-5 border-b flex justify-between items-center bg-pink-50">
+                <h2 class="font-bold text-xl"><i class="fas fa-shopping-cart text-pink-600 mr-2"></i>កន្ត្រកទិញទំនិញ</h2>
+                <button id="closeCartDrawer" class="text-3xl leading-5 text-gray-600">&times;</button>
+            </div>
+            <div id="cartItemsList" class="flex-1 overflow-auto p-4 space-y-4"></div>
+            <div class="border-t p-5 bg-white">
+                <div class="flex justify-between font-bold text-xl"><span>សរុប:</span><span id="cartTotalAmount">$0</span></div>
+                <div class="mt-4">
+                    <h3 class="font-semibold mb-2 text-gray-700">ព័ត៌មានបញ្ជាទិញ</h3>
+                    <input type="text" id="guestName" placeholder="ឈ្មោះពេញ" class="w-full border rounded-xl px-4 py-2 mb-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300">
+                    <input type="email" id="guestEmail" placeholder="អ៊ីមែល" class="w-full border rounded-xl px-4 py-2 mb-2 text-sm focus:ring-2 focus:ring-pink-300">
+                    <input type="tel" id="guestPhone" placeholder="ទូរស័ព្ទ" class="w-full border rounded-xl px-4 py-2 mb-2 text-sm">
+                    <textarea id="guestAddress" placeholder="អាសយដ្ឋានលម្អិត" rows="2" class="w-full border rounded-xl px-4 py-2 mb-3 text-sm"></textarea>
+                    <button id="placeOrderBtn" class="w-full bg-gray-900 hover:bg-black text-white py-2.5 rounded-xl font-bold transition">បញ្ជាក់ការទិញ</button>
+                    <p id="checkoutMsg" class="text-xs text-center text-red-500 mt-2"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER CHAT MODAL -->
+    <div id="chatModal" class="fixed inset-0 bg-black/50 z-50 hidden justify-center items-center p-3">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl flex flex-col h-[80vh] sm:h-[550px]">
+            <div class="p-4 border-b flex justify-between items-center bg-pink-700 text-white rounded-t-2xl">
+                <h3><i class="fas fa-headset mr-2"></i>ការគាំទ្រអតិថិជន</h3><button id="closeChatModal" class="text-white text-3xl leading-5">&times;</button>
+            </div>
+            <div id="chatMessagesList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50"></div>
+            <div class="p-3 border-t flex gap-2 bg-white"><input type="text" id="chatInput" placeholder="សរសេរសារ..." class="flex-1 border rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-300"><button id="sendChatBtn" class="bg-pink-600 hover:bg-pink-700 text-white px-5 py-2 rounded-full text-sm font-semibold transition">ផ្ញើ</button></div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPage" style="display: none;">
+        <div class="max-w-7xl mx-auto px-4 py-6">
+            <div class="bg-white/95 rounded-2xl p-5 shadow-xl backdrop-blur-sm">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <h1 class="text-xl sm:text-2xl font-bold"><i class="fas fa-shield-alt mr-2 text-pink-600"></i>ផ្ទាំងគ្រប់គ្រង</h1><button id="logoutAdmin" class="bg-red-500 hover:bg-red-600 text-white px-4 py-1.5 rounded-full text-sm transition">Logout</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mt-6">
+                    <div class="bg-pink-50 p-4 rounded-xl shadow-sm">
+                        <h2 class="font-bold">📦 ស្តុកសរុប</h2>
+                        <p id="totalStockCount" class="text-3xl font-bold text-pink-700">0</p>
+                    </div>
+                    <div class="bg-pink-50 p-4 rounded-xl shadow-sm">
+                        <h2 class="font-bold">📋 ការបញ្ជាទិញ</h2>
+                        <p id="totalOrdersCount" class="text-3xl font-bold text-pink-700">0</p>
+                    </div>
+                    <div class="bg-pink-50 p-4 rounded-xl shadow-sm">
+                        <h2 class="font-bold">💬 ឆាតផ្ទាល់</h2><button id="adminChatBtn" class="bg-pink-600 text-white px-4 py-1.5 rounded-full text-sm mt-2 shadow">បើក Chat Admin</button></div>
+                </div>
+                <div class="admin-table-wrapper mt-6">
+                    <table class="min-w-[700px] w-full text-sm border-collapse">
+                        <thead class="bg-pink-100">
+                            <tr>
+                                <th class="p-2">ID</th>
+                                <th>ឈ្មោះ</th>
+                                <th>ភេទ</th>
+                                <th>ស្តាយ</th>
+                                <th>តម្លៃ</th>
+                                <th>ស្តុក</th>
+                                <th>រូបភាព</th>
+                                <th>សកម្មភាព</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminProductTable"></tbody>
+                    </table>
+                </div>
+                <div class="mt-5 flex gap-3 flex-wrap"><button id="adminAddProductBtn" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-full text-sm shadow">+ បន្ថែមផលិតផល</button><button id="bulkChangeImagesBtn" class="bg-purple-700 hover:bg-purple-800 text-white px-5 py-2 rounded-full text-sm shadow"><i class="fas fa-images mr-1"></i> ប្ដូររូបភាពទាំងអស់</button></div>
+                <div class="mt-6 bg-white p-4 rounded-xl shadow">
+                    <h2 class="font-bold text-lg">ការបញ្ជាទិញថ្មីៗ</h2>
+                    <div id="adminOrdersList" class="max-h-60 overflow-y-auto space-y-2 mt-2"></div>
+                </div>
+            </div>
+        </div>
+        <!-- Admin chat panel floating -->
+        <div id="adminChatPanel" class="fixed bottom-5 right-5 w-80 bg-white rounded-xl shadow-2xl border hidden flex-col h-96 z-50">
+            <div class="bg-pink-700 text-white p-3 rounded-t-xl flex justify-between"><span>💬 Admin · ជជែកជាមួយអតិថិជន</span><button id="closeAdminChatPanel" class="text-white text-2xl leading-5">&times;</button></div>
+            <div id="adminChatMessages" class="flex-1 overflow-auto p-3 text-sm bg-gray-50"></div>
+            <div class="p-2 border-t flex gap-2 bg-white"><input id="adminChatInput" class="flex-1 border rounded-full px-3 py-1.5 text-sm" placeholder="សរសេរឆ្លើយតប..."><button id="adminSendBtn" class="bg-pink-600 text-white px-4 rounded-full text-sm">ផ្ញើ</button></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- ENHANCED CLOTHING IMAGE MAP (Every product gets a high-quality, specific clothing image) ----------
+            const imageMap = {
+                // Men's collection
+                'Classic Cotton Shirt': 'https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&h=600&fit=crop',
+                'Slim Fit Jeans': 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=500&h=600&fit=crop',
+                'Wool Blazer': 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=500&h=600&fit=crop',
+                'Casual Trousers': 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=500&h=600&fit=crop',
+                'Hoodie': 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500&h=600&fit=crop',
+                'Polo Shirt': 'https://images.unsplash.com/photo-1586363104861-3a5e2ab4d5e6?w=500&h=600&fit=crop',
+                'Denim Jacket': 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=500&h=600&fit=crop',
+                'Vest': 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?w=500&h=600&fit=crop',
+                'Kurta': 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=500&h=600&fit=crop',
+                'Suit': 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=500&h=600&fit=crop',
+                'T-Shirt': 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&h=600&fit=crop',
+                'Chinos': 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=500&h=600&fit=crop',
+                'Bomber Jacket': 'https://images.unsplash.com/photo-1521223890158-f9f7c3d5d504?w=500&h=600&fit=crop',
+                'Cardigan': 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=500&h=600&fit=crop',
+                'Shorts': 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=500&h=600&fit=crop',
+                // Women's collection
+                'Silk Dress': 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&h=600&fit=crop',
+                'Pleated Skirt': 'https://images.unsplash.com/photo-1583496661160-fb5886a0f3fa?w=500&h=600&fit=crop',
+                'Blouse': 'https://images.unsplash.com/photo-1604068465660-25f2a4b1a6c0?w=500&h=600&fit=crop',
+                'Saree': 'https://images.unsplash.com/photo-1610030469646-1a2f0f6a3d4b?w=500&h=600&fit=crop',
+                'Crop Top': 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=500&h=600&fit=crop',
+                'Jumpsuit': 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=500&h=600&fit=crop',
+                'Evening Gown': 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500&h=600&fit=crop',
+                'Tunic': 'https://images.unsplash.com/photo-1603252109303-2751441dd157?w=500&h=600&fit=crop',
+                'Leggings': 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=500&h=600&fit=crop',
+                'Maxi Dress': 'https://images.unsplash.com/photo-1495385794356-15371f348c31?w=500&h=600&fit=crop',
+                'Wrap Dress': 'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=500&h=600&fit=crop',
+                'Kimono': 'https://images.unsplash.com/photo-1547194443-7e7c1ab1d6f4?w=500&h=600&fit=crop',
+                'Romper': 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=500&h=600&fit=crop',
+                'Skirt Suit': 'https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=500&h=600&fit=crop'
+            };
+
+            function getImageUrl(baseName) {
+                return imageMap[baseName] || `https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&h=600&fit=crop&auto=format`; // fallback stylish clothing
+            }
+
+            // ------ GENERATE 100 unique-looking clothing products with real images ------
+            const menList = ["Classic Cotton Shirt", "Slim Fit Jeans", "Wool Blazer", "Casual Trousers", "Hoodie", "Polo Shirt", "Denim Jacket", "Vest", "Kurta", "Suit", "T-Shirt", "Chinos", "Bomber Jacket", "Cardigan", "Shorts"];
+            const womenList = ["Silk Dress", "Pleated Skirt", "Blouse", "Saree", "Crop Top", "Jumpsuit", "Evening Gown", "Tunic", "Leggings", "Maxi Dress", "Wrap Dress", "Kimono", "Romper", "Skirt Suit"];
+            let products = [];
+            for (let i = 0; i < 100; i++) {
+                let gender = i % 2 === 0 ? "men" : "women";
+                let style = Math.random() > 0.5 ? "traditional" : "modern";
+                let baseArray = gender === "men" ? menList : womenList;
+                let baseName = baseArray[i % baseArray.length];
+                let name = `${baseName} (${style === 'traditional' ? 'បុរាណ' : 'សម័យ'})`;
+                let price = Math.floor(Math.random() * (gender === "women" ? 98 : 78) + 22);
+                let stock = Math.floor(Math.random() * 48) + 8;
+                let image = getImageUrl(baseName);
+                products.push({
+                    id: i + 1,
+                    name,
+                    category: gender,
+                    style,
+                    price,
+                    stock,
+                    image,
+                    baseKey: baseName
+                });
+            }
+
+            // State
+            let cart = [];
+            let orders = [];
+            let chatMessages = [];
+            let adminLoggedIn = false;
+            let currentPage = 1;
+            const itemsPerPage = 12;
+            let currentGender = "all";
+            let currentStyle = "all";
+            let currentSearch = "";
+
+            function filterProducts() {
+                return products.filter(p => {
+                    if (currentGender !== "all" && p.category !== currentGender) return false;
+                    if (currentStyle !== "all" && p.style !== currentStyle) return false;
+                    if (currentSearch && !p.name.toLowerCase().includes(currentSearch.toLowerCase())) return false;
+                    return true;
+                });
+            }
+
+            function renderStore() {
+                const filtered = filterProducts();
+                const totalPages = Math.ceil(filtered.length / itemsPerPage);
+                if (currentPage > totalPages) currentPage = totalPages || 1;
+                const start = (currentPage - 1) * itemsPerPage;
+                const paginated = filtered.slice(start, start + itemsPerPage);
+                const grid = document.getElementById("productsGrid");
+                if (!grid) return;
+                grid.innerHTML = paginated.map(p => `
+                    <div class="product-card">
+                        <img src="${p.image}" alt="${p.name}" loading="lazy" 
+                             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&h=600&fit=crop'">
+                        <div class="p-4">
+                            <h3 class="font-bold text-base truncate" title="${p.name}">${p.name}</h3>
+                            <p class="text-pink-700 font-extrabold text-lg">$${p.price}</p>
+                            <p class="text-xs text-gray-500 mb-1">ស្តុក: ${p.stock}</p>
+                            <button onclick="addToCart(${p.id})" class="mt-2 w-full bg-gray-900 hover:bg-black text-white py-2 rounded-full text-sm font-semibold transition shadow">ទិញឥឡូវ</button>
+                        </div>
+                    </div>
+                `).join("");
+                document.getElementById("pageIndicator").innerText = `ទំព័រ ${currentPage} / ${totalPages || 1}`;
+                document.getElementById("prevPage").disabled = currentPage === 1;
+                document.getElementById("nextPage").disabled = currentPage === totalPages;
+            }
+
+            window.addToCart = function(id) {
+                const prod = products.find(p => p.id === id);
+                if (!prod || prod.stock <= 0) {
+                    alert("ស្តុកអស់ហើយ!");
+                    return;
+                }
+                const existing = cart.find(i => i.id === id);
+                if (existing) {
+                    if (existing.quantity + 1 > prod.stock) {
+                        alert("មិនអាចទិញលើសស្តុក");
+                        return;
+                    }
+                    existing.quantity++;
+                } else {
+                    cart.push({...prod,
+                        quantity: 1
+                    });
+                }
+                updateCartUI();
+            };
+
+            function updateCartUI() {
+                const count = cart.reduce((s, i) => s + i.quantity, 0);
+                document.getElementById("cartCount").innerText = count;
+                const container = document.getElementById("cartItemsList");
+                if (!cart.length) {
+                    container.innerHTML = "<div class='text-center text-gray-500 py-10'>កន្ត្រកទទេ</div>";
+                    document.getElementById("cartTotalAmount").innerText = "$0";
+                    return;
+                }
+                let total = 0;
+                container.innerHTML = cart.map(item => {
+                    total += item.price * item.quantity;
+                    return `<div class="flex gap-3 border-b pb-3">
+                                <img src="${item.image}" class="w-16 h-20 object-cover rounded-lg" onerror="this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?w=100&h=120&fit=crop'">
+                                <div class="flex-1"><p class="font-semibold">${item.name}</p><p>$${item.price} x ${item.quantity}</p>
+                                <div class="flex gap-2 mt-1"><button onclick="updateQty(${item.id}, -1)" class="bg-gray-200 px-2 rounded-full text-xs">-</button><span>${item.quantity}</span><button onclick="updateQty(${item.id}, 1)" class="bg-gray-200 px-2 rounded-full text-xs">+</button><button onclick="removeFromCart(${item.id})" class="text-red-500 ml-2"><i class="fas fa-trash"></i></button></div></div></div>`;
+                }).join("");
+                document.getElementById("cartTotalAmount").innerHTML = `$${total.toFixed(2)}`;
+            }
+
+            window.updateQty = function(id, delta) {
+                const idx = cart.findIndex(i => i.id === id);
+                if (idx === -1) return;
+                const prod = products.find(p => p.id === id);
+                const newQty = cart[idx].quantity + delta;
+                if (newQty <= 0) cart.splice(idx, 1);
+                else if (newQty <= prod.stock) cart[idx].quantity = newQty;
+                else alert("ស្តុកមិនគ្រប់");
+                updateCartUI();
+            };
+            window.removeFromCart = function(id) {
+                cart = cart.filter(i => i.id !== id);
+                updateCartUI();
+            };
+
+            function placeOrder() {
+                const name = document.getElementById("guestName").value.trim();
+                const email = document.getElementById("guestEmail").value.trim();
+                const phone = document.getElementById("guestPhone").value.trim();
+                const addr = document.getElementById("guestAddress").value.trim();
+                if (!name || !email || !phone || !addr) {
+                    document.getElementById("checkoutMsg").innerText = "បំពេញព័ត៌មានទាំងអស់";
+                    return;
+                }
+                if (!cart.length) {
+                    document.getElementById("checkoutMsg").innerText = "កន្ត្រកទទេ";
+                    return;
+                }
+                const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+                orders.unshift({
+                    id: Date.now(),
+                    customer: {
+                        name,
+                        email,
+                        phone,
+                        address: addr
+                    },
+                    items: [...cart],
+                    total,
+                    date: new Date().toLocaleString()
+                });
+                cart.forEach(c => {
+                    const prod = products.find(p => p.id === c.id);
+                    if (prod) prod.stock -= c.quantity;
+                });
+                cart = [];
+                updateCartUI();
+                document.getElementById("checkoutMsg").innerText = "បញ្ជាទិញជោគជ័យ!";
+                setTimeout(() => document.getElementById("checkoutMsg").innerText = "", 2500);
+                if (adminLoggedIn) renderAdmin();
+                renderStore();
+                document.getElementById("cartDrawer").classList.add("hidden");
+            }
+
+            function renderAdmin() {
+                if (!adminLoggedIn) return;
+                const tbody = document.getElementById("adminProductTable");
+                tbody.innerHTML = products.map(p => `<tr class="border-b"><td class="p-2">${p.id}</td><td class="max-w-[150px] truncate">${p.name}</td><td>${p.category}</td><td>${p.style}</td><td>$${p.price}</td><td><input id="stock-${p.id}" value="${p.stock}" class="w-16 border rounded px-1 text-xs"></td><td><img src="${p.image}" class="w-10 h-10 object-cover rounded-md"></td><td><button onclick="updateStock(${p.id})" class="bg-blue-500 text-white px-2 py-1 rounded text-xs">ធ្វើបច្ចុប្បន្ន</button></td></tr>`).join("");
+                document.getElementById("totalStockCount").innerText = products.reduce((s, p) => s + p.stock, 0);
+                document.getElementById("totalOrdersCount").innerText = orders.length;
+                const ordersDiv = document.getElementById("adminOrdersList");
+                ordersDiv.innerHTML = orders.slice(0, 10).map(o => `<div class="border-b p-2"><strong>${o.customer.name}</strong> - $${o.total} (${o.date})<br><span class="text-xs">${o.items.map(i => i.name + ' x' + i.quantity).join(', ')}</span></div>`).join("");
+                if (!ordersDiv.innerHTML) ordersDiv.innerHTML = "<div class='text-gray-400'>មិនទាន់មានការបញ្ជាទិញ</div>";
+            }
+            window.updateStock = function(id) {
+                const newStock = parseInt(document.getElementById(`stock-${id}`).value);
+                if (!isNaN(newStock) && newStock >= 0) {
+                    products.find(p => p.id === id).stock = newStock;
+                    renderAdmin();
+                    renderStore();
+                }
+            };
+            window.showStore = function() {
+                document.getElementById("storePage").style.display = "block";
+                document.getElementById("adminPage").style.display = "none";
+                renderStore();
+            };
+            window.promptAdminLogin = function() {
+                const pwd = prompt("ពាក្យសម្ងាត់ Admin:");
+                if (pwd === "admin123") {
+                    adminLoggedIn = true;
+                    document.getElementById("storePage").style.display = "none";
+                    document.getElementById("adminPage").style.display = "block";
+                    renderAdmin();
+                } else alert("ពាក្យសម្ងាត់មិនត្រឹមត្រូវ");
+            };
+
+            function renderCustomerChat() {
+                const container = document.getElementById("chatMessagesList");
+                if (!container) return;
+                container.innerHTML = chatMessages.map(m => `<div class="flex ${m.sender === 'customer' ? 'justify-end' : 'justify-start'}"><div class="chat-bubble rounded-xl p-2.5 ${m.sender === 'customer' ? 'bg-pink-500 text-white' : 'bg-gray-200'} shadow-sm">${m.text}</div></div>`).join("");
+                container.scrollTop = container.scrollHeight;
+            }
+
+            function renderAdminChat() {
+                const container = document.getElementById("adminChatMessages");
+                if (container) container.innerHTML = chatMessages.map(m => `<div><strong class="text-pink-600">${m.sender === 'customer' ? 'អតិថិជន' : 'Admin'}:</strong> ${m.text}</div>`).join("");
+                container && (container.scrollTop = container.scrollHeight);
+            }
+
+            // EVENT LISTENERS
+            document.addEventListener("DOMContentLoaded", function() {
+                document.getElementById("genderFilter").addEventListener("change", e => {
+                    currentGender = e.target.value;
+                    currentPage = 1;
+                    renderStore();
+                });
+                document.getElementById("styleFilter").addEventListener("change", e => {
+                    currentStyle = e.target.value;
+                    currentPage = 1;
+                    renderStore();
+                });
+                document.getElementById("searchInput").addEventListener("input", e => {
+                    currentSearch = e.target.value;
+                    currentPage = 1;
+                    renderStore();
+                });
+                document.getElementById("resetFilters").addEventListener("click", () => {
+                    document.getElementById("genderFilter").value = "all";
+                    document.getElementById("styleFilter").value = "all";
+                    document.getElementById("searchInput").value = "";
+                    currentGender = "all";
+                    currentStyle = "all";
+                    currentSearch = "";
+                    currentPage = 1;
+                    renderStore();
+                });
+                document.getElementById("prevPage").addEventListener("click", () => {
+                    if (currentPage > 1) {
+                        currentPage--;
+                        renderStore();
+                    }
+                });
+                document.getElementById("nextPage").addEventListener("click", () => {
+                    const total = Math.ceil(filterProducts().length / itemsPerPage);
+                    if (currentPage < total) {
+                        currentPage++;
+                        renderStore();
+                    }
+                });
+                document.getElementById("cartIcon").addEventListener("click", () => document.getElementById("cartDrawer").classList.remove("hidden"));
+                document.getElementById("closeCartDrawer").addEventListener("click", () => document.getElementById("cartDrawer").classList.add("hidden"));
+                document.getElementById("placeOrderBtn").addEventListener("click", placeOrder);
+                document.getElementById("chatOpenBtn").addEventListener("click", () => document.getElementById("chatModal").classList.remove("hidden"));
+                document.getElementById("closeChatModal").addEventListener("click", () => document.getElementById("chatModal").classList.add("hidden"));
+                document.getElementById("sendChatBtn").addEventListener("click", () => {
+                    const inp = document.getElementById("chatInput");
+                    if (inp.value.trim()) {
+                        chatMessages.push({
+                            text: inp.value.trim(),
+                            sender: "customer"
+                        });
+                        inp.value = "";
+                        renderCustomerChat();
+                        if (adminLoggedIn) renderAdminChat();
+                    }
+                });
+                document.getElementById("logoutAdmin").addEventListener("click", () => {
+                    adminLoggedIn = false;
+                    showStore();
+                });
+                document.getElementById("adminChatBtn").addEventListener("click", () => document.getElementById("adminChatPanel").classList.remove("hidden"));
+                document.getElementById("closeAdminChatPanel").addEventListener("click", () => document.getElementById("adminChatPanel").classList.add("hidden"));
+                document.getElementById("adminSendBtn").addEventListener("click", () => {
+                    const inp = document.getElementById("adminChatInput");
+                    if (inp.value.trim()) {
+                        chatMessages.push({
+                            text: inp.value.trim(),
+                            sender: "admin"
+                        });
+                        inp.value = "";
+                        renderAdminChat();
+                        renderCustomerChat();
+                    }
+                });
+                document.getElementById("adminAddProductBtn").addEventListener("click", () => {
+                    let n = prompt("ឈ្មោះ");
+                    if (!n) return;
+                    let g = prompt("men/women");
+                    let s = prompt("traditional/modern");
+                    let p = parseFloat(prompt("តម្លៃ"));
+                    let st = parseInt(prompt("ស្តុក"));
+                    if (g && s && !isNaN(p) && !isNaN(st)) {
+                        let newId = Math.max(...products.map(p => p.id), 0) + 1;
+                        let base = n.split('(')[0].trim();
+                        let img = getImageUrl(base);
+                        products.push({
+                            id: newId,
+                            name: n,
+                            category: g,
+                            style: s,
+                            price: p,
+                            stock: st,
+                            image: img,
+                            baseKey: base
+                        });
+                        renderAdmin();
+                        renderStore();
+                        alert("បានបន្ថែម");
+                    }
+                });
+                document.getElementById("bulkChangeImagesBtn").addEventListener("click", () => {
+                    if (confirm("ប្ដូររូបភាពទាំងអស់?")) {
+                        products.forEach(p => p.image = getImageUrl(p.baseKey));
+                        renderAdmin();
+                        renderStore();
+                        alert("រូបភាពបានផ្លាស់ប្ដូរ");
+                    }
+                });
+                renderStore();
+                updateCartUI();
+                if (!chatMessages.length) chatMessages.push({
+                    text: "សូមស្វាគមន៍! រូបភាពសម្លៀកបំពាក់គុណភាពខ្ពស់ និងការរចនាឆ្លើយតបគ្រប់ឧបករណ៍",
+                    sender: "admin"
+                });
+                renderCustomerChat();
+            });
+        })();
+    </script>
+</body>
+
+</html>
